@@ -1,0 +1,287 @@
+
+===========================================================================
+report_checks -path_delay max (Setup)
+============================================================================
+======================= Typical Corner ===================================
+
+Startpoint: data_in[7] (input port clocked by __VIRTUAL_CLK__)
+Endpoint: data_out[6] (output port clocked by __VIRTUAL_CLK__)
+Path Group: __VIRTUAL_CLK__
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          2.00    2.00 v input external delay
+                  0.01    0.00    2.00 v data_in[7] (in)
+     1    0.00                           data_in[7] (net)
+                  0.01    0.00    2.00 v input8/A (sky130_fd_sc_hd__dlymetal6s2s_1)
+                  0.09    0.18    2.18 v input8/X (sky130_fd_sc_hd__dlymetal6s2s_1)
+     7    0.02                           net8 (net)
+                  0.09    0.00    2.19 v _15_/A_N (sky130_fd_sc_hd__and2b_1)
+                  0.05    0.22    2.40 ^ _15_/X (sky130_fd_sc_hd__and2b_1)
+     1    0.00                           _06_ (net)
+                  0.05    0.00    2.40 ^ _16_/A (sky130_fd_sc_hd__clkbuf_1)
+                  0.05    0.09    2.49 ^ _16_/X (sky130_fd_sc_hd__clkbuf_1)
+     1    0.00                           net15 (net)
+                  0.05    0.00    2.49 ^ output15/A (sky130_fd_sc_hd__clkbuf_4)
+                  0.11    0.20    2.69 ^ output15/X (sky130_fd_sc_hd__clkbuf_4)
+     1    0.03                           data_out[6] (net)
+                  0.11    0.00    2.69 ^ data_out[6] (out)
+                                  2.69   data arrival time
+
+                  0.00   10.00   10.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00   10.00   clock network delay (ideal)
+                         -0.25    9.75   clock uncertainty
+                          0.00    9.75   clock reconvergence pessimism
+                         -2.00    7.75   output external delay
+                                  7.75   data required time
+-----------------------------------------------------------------------------
+                                  7.75   data required time
+                                 -2.69   data arrival time
+-----------------------------------------------------------------------------
+                                  5.06   slack (MET)
+
+
+Startpoint: data_in[7] (input port clocked by __VIRTUAL_CLK__)
+Endpoint: data_out[1] (output port clocked by __VIRTUAL_CLK__)
+Path Group: __VIRTUAL_CLK__
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          2.00    2.00 v input external delay
+                  0.01    0.00    2.00 v data_in[7] (in)
+     1    0.00                           data_in[7] (net)
+                  0.01    0.00    2.00 v input8/A (sky130_fd_sc_hd__dlymetal6s2s_1)
+                  0.09    0.18    2.18 v input8/X (sky130_fd_sc_hd__dlymetal6s2s_1)
+     7    0.02                           net8 (net)
+                  0.09    0.00    2.19 v _19_/A_N (sky130_fd_sc_hd__and2b_1)
+                  0.04    0.21    2.40 ^ _19_/X (sky130_fd_sc_hd__and2b_1)
+     1    0.00                           _01_ (net)
+                  0.04    0.00    2.40 ^ _20_/A (sky130_fd_sc_hd__clkbuf_1)
+                  0.06    0.09    2.49 ^ _20_/X (sky130_fd_sc_hd__clkbuf_1)
+     1    0.00                           net10 (net)
+                  0.06    0.00    2.49 ^ output10/A (sky130_fd_sc_hd__clkbuf_4)
+                  0.11    0.20    2.69 ^ output10/X (sky130_fd_sc_hd__clkbuf_4)
+     1    0.03                           data_out[1] (net)
+                  0.11    0.00    2.69 ^ data_out[1] (out)
+                                  2.69   data arrival time
+
+                  0.00   10.00   10.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00   10.00   clock network delay (ideal)
+                         -0.25    9.75   clock uncertainty
+                          0.00    9.75   clock reconvergence pessimism
+                         -2.00    7.75   output external delay
+                                  7.75   data required time
+-----------------------------------------------------------------------------
+                                  7.75   data required time
+                                 -2.69   data arrival time
+-----------------------------------------------------------------------------
+                                  5.06   slack (MET)
+
+
+Startpoint: data_in[7] (input port clocked by __VIRTUAL_CLK__)
+Endpoint: data_out[3] (output port clocked by __VIRTUAL_CLK__)
+Path Group: __VIRTUAL_CLK__
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          2.00    2.00 v input external delay
+                  0.01    0.00    2.00 v data_in[7] (in)
+     1    0.00                           data_in[7] (net)
+                  0.01    0.00    2.00 v input8/A (sky130_fd_sc_hd__dlymetal6s2s_1)
+                  0.09    0.18    2.18 v input8/X (sky130_fd_sc_hd__dlymetal6s2s_1)
+     7    0.02                           net8 (net)
+                  0.09    0.00    2.19 v _09_/A_N (sky130_fd_sc_hd__and2b_1)
+                  0.04    0.21    2.40 ^ _09_/X (sky130_fd_sc_hd__and2b_1)
+     1    0.00                           _03_ (net)
+                  0.04    0.00    2.40 ^ _10_/A (sky130_fd_sc_hd__clkbuf_1)
+                  0.06    0.09    2.49 ^ _10_/X (sky130_fd_sc_hd__clkbuf_1)
+     1    0.00                           net12 (net)
+                  0.06    0.00    2.49 ^ output12/A (sky130_fd_sc_hd__clkbuf_4)
+                  0.12    0.20    2.69 ^ output12/X (sky130_fd_sc_hd__clkbuf_4)
+     1    0.04                           data_out[3] (net)
+                  0.12    0.00    2.69 ^ data_out[3] (out)
+                                  2.69   data arrival time
+
+                  0.00   10.00   10.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00   10.00   clock network delay (ideal)
+                         -0.25    9.75   clock uncertainty
+                          0.00    9.75   clock reconvergence pessimism
+                         -2.00    7.75   output external delay
+                                  7.75   data required time
+-----------------------------------------------------------------------------
+                                  7.75   data required time
+                                 -2.69   data arrival time
+-----------------------------------------------------------------------------
+                                  5.06   slack (MET)
+
+
+Startpoint: data_in[7] (input port clocked by __VIRTUAL_CLK__)
+Endpoint: data_out[4] (output port clocked by __VIRTUAL_CLK__)
+Path Group: __VIRTUAL_CLK__
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          2.00    2.00 v input external delay
+                  0.01    0.00    2.00 v data_in[7] (in)
+     1    0.00                           data_in[7] (net)
+                  0.01    0.00    2.00 v input8/A (sky130_fd_sc_hd__dlymetal6s2s_1)
+                  0.09    0.18    2.18 v input8/X (sky130_fd_sc_hd__dlymetal6s2s_1)
+     7    0.02                           net8 (net)
+                  0.09    0.00    2.19 v _11_/A_N (sky130_fd_sc_hd__and2b_1)
+                  0.04    0.21    2.40 ^ _11_/X (sky130_fd_sc_hd__and2b_1)
+     1    0.00                           _04_ (net)
+                  0.04    0.00    2.40 ^ _12_/A (sky130_fd_sc_hd__clkbuf_1)
+                  0.05    0.09    2.49 ^ _12_/X (sky130_fd_sc_hd__clkbuf_1)
+     1    0.00                           net13 (net)
+                  0.05    0.00    2.49 ^ output13/A (sky130_fd_sc_hd__clkbuf_4)
+                  0.11    0.20    2.69 ^ output13/X (sky130_fd_sc_hd__clkbuf_4)
+     1    0.03                           data_out[4] (net)
+                  0.11    0.00    2.69 ^ data_out[4] (out)
+                                  2.69   data arrival time
+
+                  0.00   10.00   10.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00   10.00   clock network delay (ideal)
+                         -0.25    9.75   clock uncertainty
+                          0.00    9.75   clock reconvergence pessimism
+                         -2.00    7.75   output external delay
+                                  7.75   data required time
+-----------------------------------------------------------------------------
+                                  7.75   data required time
+                                 -2.69   data arrival time
+-----------------------------------------------------------------------------
+                                  5.06   slack (MET)
+
+
+Startpoint: data_in[7] (input port clocked by __VIRTUAL_CLK__)
+Endpoint: data_out[5] (output port clocked by __VIRTUAL_CLK__)
+Path Group: __VIRTUAL_CLK__
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          2.00    2.00 ^ input external delay
+                  0.02    0.01    2.01 ^ data_in[7] (in)
+     1    0.00                           data_in[7] (net)
+                  0.02    0.00    2.01 ^ input8/A (sky130_fd_sc_hd__dlymetal6s2s_1)
+                  0.19    0.19    2.20 ^ input8/X (sky130_fd_sc_hd__dlymetal6s2s_1)
+     7    0.02                           net8 (net)
+                  0.19    0.00    2.20 ^ _13_/A_N (sky130_fd_sc_hd__and2b_1)
+                  0.03    0.21    2.41 v _13_/X (sky130_fd_sc_hd__and2b_1)
+     1    0.00                           _05_ (net)
+                  0.03    0.00    2.41 v _14_/A (sky130_fd_sc_hd__clkbuf_1)
+                  0.03    0.09    2.50 v _14_/X (sky130_fd_sc_hd__clkbuf_1)
+     1    0.00                           net14 (net)
+                  0.03    0.00    2.50 v output14/A (sky130_fd_sc_hd__clkbuf_4)
+                  0.08    0.18    2.68 v output14/X (sky130_fd_sc_hd__clkbuf_4)
+     1    0.03                           data_out[5] (net)
+                  0.08    0.00    2.68 v data_out[5] (out)
+                                  2.68   data arrival time
+
+                  0.00   10.00   10.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00   10.00   clock network delay (ideal)
+                         -0.25    9.75   clock uncertainty
+                          0.00    9.75   clock reconvergence pessimism
+                         -2.00    7.75   output external delay
+                                  7.75   data required time
+-----------------------------------------------------------------------------
+                                  7.75   data required time
+                                 -2.68   data arrival time
+-----------------------------------------------------------------------------
+                                  5.07   slack (MET)
+
+
+Startpoint: data_in[7] (input port clocked by __VIRTUAL_CLK__)
+Endpoint: data_out[0] (output port clocked by __VIRTUAL_CLK__)
+Path Group: __VIRTUAL_CLK__
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          2.00    2.00 ^ input external delay
+                  0.02    0.01    2.01 ^ data_in[7] (in)
+     1    0.00                           data_in[7] (net)
+                  0.02    0.00    2.01 ^ input8/A (sky130_fd_sc_hd__dlymetal6s2s_1)
+                  0.19    0.19    2.20 ^ input8/X (sky130_fd_sc_hd__dlymetal6s2s_1)
+     7    0.02                           net8 (net)
+                  0.19    0.00    2.20 ^ _17_/A_N (sky130_fd_sc_hd__and2b_1)
+                  0.03    0.21    2.41 v _17_/X (sky130_fd_sc_hd__and2b_1)
+     1    0.00                           _00_ (net)
+                  0.03    0.00    2.41 v _18_/A (sky130_fd_sc_hd__clkbuf_1)
+                  0.03    0.09    2.50 v _18_/X (sky130_fd_sc_hd__clkbuf_1)
+     1    0.00                           net9 (net)
+                  0.03    0.00    2.50 v output9/A (sky130_fd_sc_hd__clkbuf_4)
+                  0.08    0.18    2.68 v output9/X (sky130_fd_sc_hd__clkbuf_4)
+     1    0.03                           data_out[0] (net)
+                  0.08    0.00    2.68 v data_out[0] (out)
+                                  2.68   data arrival time
+
+                  0.00   10.00   10.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00   10.00   clock network delay (ideal)
+                         -0.25    9.75   clock uncertainty
+                          0.00    9.75   clock reconvergence pessimism
+                         -2.00    7.75   output external delay
+                                  7.75   data required time
+-----------------------------------------------------------------------------
+                                  7.75   data required time
+                                 -2.68   data arrival time
+-----------------------------------------------------------------------------
+                                  5.07   slack (MET)
+
+
+Startpoint: data_in[7] (input port clocked by __VIRTUAL_CLK__)
+Endpoint: data_out[2] (output port clocked by __VIRTUAL_CLK__)
+Path Group: __VIRTUAL_CLK__
+Path Type: max
+
+Fanout     Cap    Slew   Delay    Time   Description
+-----------------------------------------------------------------------------
+                  0.00    0.00    0.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00    0.00   clock network delay (ideal)
+                          2.00    2.00 ^ input external delay
+                  0.02    0.01    2.01 ^ data_in[7] (in)
+     1    0.00                           data_in[7] (net)
+                  0.02    0.00    2.01 ^ input8/A (sky130_fd_sc_hd__dlymetal6s2s_1)
+                  0.19    0.19    2.20 ^ input8/X (sky130_fd_sc_hd__dlymetal6s2s_1)
+     7    0.02                           net8 (net)
+                  0.19    0.00    2.20 ^ _07_/A_N (sky130_fd_sc_hd__and2b_1)
+                  0.03    0.21    2.41 v _07_/X (sky130_fd_sc_hd__and2b_1)
+     1    0.00                           _02_ (net)
+                  0.03    0.00    2.41 v _08_/A (sky130_fd_sc_hd__clkbuf_1)
+                  0.03    0.09    2.50 v _08_/X (sky130_fd_sc_hd__clkbuf_1)
+     1    0.00                           net11 (net)
+                  0.03    0.00    2.50 v output11/A (sky130_fd_sc_hd__clkbuf_4)
+                  0.08    0.18    2.68 v output11/X (sky130_fd_sc_hd__clkbuf_4)
+     1    0.03                           data_out[2] (net)
+                  0.08    0.00    2.68 v data_out[2] (out)
+                                  2.68   data arrival time
+
+                  0.00   10.00   10.00   clock __VIRTUAL_CLK__ (rise edge)
+                          0.00   10.00   clock network delay (ideal)
+                         -0.25    9.75   clock uncertainty
+                          0.00    9.75   clock reconvergence pessimism
+                         -2.00    7.75   output external delay
+                                  7.75   data required time
+-----------------------------------------------------------------------------
+                                  7.75   data required time
+                                 -2.68   data arrival time
+-----------------------------------------------------------------------------
+                                  5.07   slack (MET)
+
+
+

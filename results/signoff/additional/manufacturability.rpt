@@ -1,0 +1,19 @@
+Design Name: relu
+Run Directory: /openlane/designs/relu/runs/RUN_2026.12.09_07.38.43
+----------------------------------------
+
+Magic DRC Summary:
+Source: /openlane/designs/relu/runs/RUN_2026.12.09_07.38.43/reports/signoff/drc.rpt
+Total Magic DRC violations is 0
+----------------------------------------
+
+LVS Summary:
+Source: /openlane/designs/relu/runs/RUN_2026.12.09_07.38.43/logs/signoff/37-relu.lef.lvs.log
+Number of nets: 41                         |Number of nets: 41                         
+Design is LVS clean.
+----------------------------------------
+
+Antenna Summary:
+Source: /openlane/designs/relu/runs/RUN_2026.12.09_07.38.43/logs/signoff/39-arc.log
+Pin violations: 0
+Net violations: 0
