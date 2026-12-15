@@ -131,5 +131,3 @@ The screenshot directory shown in the repository contains the following files:
 | `screenshots/floorplanning_config.tcl.png` | Design and floorplanning configuration. |
 | `screenshots/floorplanning_overview.png` | Generated floorplan overview. |
 | `screenshots/floorplanning_zoom.png` | Zoomed view of the power-routing structure. |
-
-All image paths correspond exactly to the filenames visible in the repository screenshot. The README is intended to be saved as `physical_design/floorplanning/README.md`, alongside the existing `screenshots/` directory. The three screenshots supplied in this chat are included in the accompanying ZIP as PNG files; the overview and zoom images are referenced by their existing repository filenames.
