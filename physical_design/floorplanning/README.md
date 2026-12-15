@@ -11,15 +11,14 @@ The `config.tcl` file specifies the design name and RTL source. Since `relu` is 
 | `FP_CORE_UTIL` | 10% |
 | `PL_TARGET_DENSITY` | 0.60 |
 
-![Floorplanning configuration](screenshots/floorplanning_config.webp)
+![Floorplanning Configuration](screenshots/floorplanning_config.tcl.png)
 
 The core utilization setting is used during floorplan initialization, while the target density is supplied to the placement stage. These parameters guide the floorplanning and placement process.
 
 ## 2. Generated Floorplan and Area Results
 
 The OpenROAD layout shows the generated floorplan for the `relu` design. The die boundary represents the overall layout footprint, while the core is the inner region allocated for standard-cell placement. I/O pins are arranged around the design boundary.
-
-![Floorplan overview](screenshots/floorplan_overview.webp)
+![Floorplan Overview](screenshots/floorplanning_overview.png)
 
 ### Floorplanning Results
 
@@ -39,16 +38,14 @@ The core occupies approximately **41.7% of the total die area**. The detailed-pl
 ## 3. Power Distribution – VPWR Net
 
 The `VPWR` net is selected in OpenROAD to inspect the power distribution routing. The Inspector identifies it as a **POWER** net with **ROUTED** wire type and marks it as a special net.
-
-![VPWR power routing](screenshots/vpwr_routing_detail.webp)
+![VPWR Power Routing](screenshots/floorplanning.png)
 
 The highlighted horizontal shapes show the routed power structure across the design. The Inspector reports **87 ITerms** and **1 BTerm**, indicating the terminals associated with the selected power net.
 
 ## 4. Zoomed View of Power Routing
 
 The zoomed layout provides a closer view of the power distribution structure, making the horizontal power rails, intersecting vertical routing shapes, and nearby pin labels easier to inspect.
-
-![Zoomed VPWR power routing](screenshots/vpwr_routing_zoom.webp)
+![Zoomed VPWR Power Routing](screenshots/floorplanning_zoom.png)
 
 This view provides additional detail on the physical arrangement and connectivity of the power-routing structures across the core.
 
