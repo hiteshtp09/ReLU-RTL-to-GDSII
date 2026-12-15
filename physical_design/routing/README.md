@@ -5,9 +5,6 @@ This stage uses **OpenROAD** to inspect the routed `relu` design and verify the 
 The screenshots are stored in:
 
 `physical_design/routing/screenshots/`
-
-Save this README as `physical_design/routing/README.md` so that the relative image paths resolve correctly.
-
 ## 1. Routing Overview
 
 The full-layout view shows the routed `relu` design in OpenROAD. The colored shapes represent the physical layout and routing geometry across the core, while the surrounding green shapes show visible connections extending toward the design boundary. This overview is useful for checking the overall routing structure and the distribution of routing resources across the design.
