@@ -1,25 +1,39 @@
 # Floorplanning
 
-This stage uses **OpenROAD** to generate the floorplan for the `relu` design and inspect its physical layout, placement parameters, and power distribution.
+This stage uses **OpenROAD** to generate the floorplan for the `relu` design and inspect its physical layout, floorplan parameters, area results, and power distribution.
+
+The screenshots are stored in the GitHub repository at:
+
+`physical_design/floorplanning/screenshots/`
+
+This README is intended to be saved as `physical_design/floorplanning/README.md`.
+
+All image references in this README use paths relative to the `physical_design/floorplanning/` directory. Keep the README in that directory for the links to resolve correctly.
 
 ## 1. Floorplanning Configuration
 
-The `config.tcl` file specifies the design name and RTL source. Since `relu` is a clockless combinational design, the clock port is left empty and clock-tree synthesis is disabled. The floorplanning parameters are configured as follows:
+The `config.tcl` file specifies the design name and RTL source. Since `relu` is a clockless combinational design, the clock port is left empty and clock-tree synthesis is disabled.
+
+The relevant configuration is:
 
 | Parameter | Value |
 |---|---:|
-| `FP_CORE_UTIL` | 10% |
-| `PL_TARGET_DENSITY` | 0.60 |
+| `DESIGN_NAME` | `relu` |
+| `VERILOG_FILES` | `$::env(DESIGN_DIR)/src/relu.v` |
+| `CLOCK_PORT` | Empty |
+| `RUN_CTS` | `0` |
+| `FP_CORE_UTIL` | `10` |
+| `PL_TARGET_DENSITY` | `0.60` |
 
-![Floorplanning configuration](screenshots/floorplanning_config.webp)
+![Floorplanning configuration](screenshots/floorplanning_config.tcl.png)
 
-The core utilization setting is used during floorplan initialization, while the target density is supplied to the placement stage. These parameters guide the floorplanning and placement process.
+The core utilization setting is used during floorplan initialization, while the target density is supplied to the placement stage. These parameters guide floorplanning and placement. The configuration identifies the design as clockless by leaving `CLOCK_PORT` empty and setting `RUN_CTS` to `0`.
 
-## 2. Generated Floorplan and Area Results
+## 2. Generated Floorplan Overview
 
 The OpenROAD layout shows the generated floorplan for the `relu` design. The die boundary represents the overall layout footprint, while the core is the inner region allocated for standard-cell placement. I/O pins are arranged around the design boundary.
 
-![Floorplan overview](screenshots/floorplan_overview.webp)
+![Floorplan overview](screenshots/floorplanning_overview.png)
 
 ### Floorplanning Results
 
@@ -35,11 +49,11 @@ The OpenROAD layout shows the generated floorplan for the `relu` design. The die
 
 The core occupies approximately **41.7% of the total die area**. The detailed-placement utilization of **19%** indicates that the placed standard cells use a relatively small portion of the available core area, leaving room for routing and placement flexibility.
 
-### Terminal Verification of Floorplan Metrics
+## 3. Terminal Verification of Floorplan Metrics
 
-The following terminal output was captured from the OpenLane run directory. It shows the reported die dimensions, core dimensions, and placement utilization.
+The terminal output captured from the OpenLane run directory reports the die dimensions, core dimensions, and placement utilization.
 
-![Terminal output showing floorplan dimensions and utilization](screenshots/floorplan_area_metrics.webp)
+![Terminal floorplan metrics](screenshots/floorplan.png)
 
 The terminal output confirms:
 
@@ -49,28 +63,42 @@ The terminal output confirms:
 
 This terminal capture provides a command-line record of the dimensions and utilization values summarized above.
 
-## 3. Power Distribution – VPWR Net
+## 4. Power Distribution – VPWR Net
 
 The `VPWR` net is selected in OpenROAD to inspect the power distribution routing. The Inspector identifies it as a **POWER** net with **ROUTED** wire type and marks it as a special net.
 
-![VPWR power routing](screenshots/vpwr_routing_detail.webp)
+![OpenROAD floorplan and VPWR routing](screenshots/floorplanning.png)
 
-The highlighted horizontal shapes show the routed power structure across the design. The Inspector reports **87 ITerms** and **1 BTerm**, indicating the terminals associated with the selected power net.
+The highlighted horizontal shapes show the routed power structure across the design. The Inspector reports:
 
-## 4. Zoomed View of Power Routing
+| Inspector property | Reported value |
+|---|---|
+| Net name | `VPWR` |
+| Signal type | `POWER` |
+| Wire type | `ROUTED` |
+| Special | `True` |
+| ITerms | **87 items** |
+| BTerms | **1 item** |
+
+The Inspector's terminal counts indicate the terminals associated with the selected power net.
+
+## 5. Zoomed View of Power Routing
 
 The zoomed layout provides a closer view of the power distribution structure, making the horizontal power rails, intersecting vertical routing shapes, and nearby pin labels easier to inspect.
 
-![Zoomed VPWR power routing](screenshots/vpwr_routing_zoom.webp)
+![Zoomed VPWR power routing](screenshots/floorplanning_zoom.png)
 
 This view provides additional detail on the physical arrangement and connectivity of the power-routing structures across the core.
 
-## 5. Floorplan Generation Log
+## 6. Floorplan Generation Log
 
-OpenROAD successfully reads the merged LEF and the `relu` DEF. The log reports:
+The OpenROAD scripting panel shows that the merged LEF and the `relu` DEF were read successfully. The log reports:
 
 | Reported item | Count |
 |---|---:|
+| Technology layers | 14 |
+| Technology vias | 25 |
+| Library cells | 441 |
 | Pins | 18 |
 | Components | 50 |
 | Component terminals | 211 |
@@ -79,9 +107,29 @@ OpenROAD successfully reads the merged LEF and the `relu` DEF. The log reports:
 | Signal nets | 23 |
 | Signal-net connections | 36 |
 
-These messages indicate that the floorplan database was populated with the design components, pins, nets, and connectivity information.
+These messages indicate that the floorplan database was populated with the technology information, design components, pins, nets, and connectivity information.
 
-## 6. Tools Used
+## 7. Additional Floorplan Capture
 
-- **OpenROAD** – floorplan generation, physical layout inspection, and power-net visualization.
+The repository also contains `floorplanning.png`, which is included above in the VPWR inspection section. The dedicated overview and zoom screenshots are documented separately in Sections 2 and 5.
+
+## 8. Tools and File Formats Used
+
+- **OpenROAD** – floorplan generation, physical-layout inspection, and power-net visualization.
+- **OpenLane** – design-flow environment and run directory.
 - **LEF/DEF** – technology and design data used by the physical-design flow.
+- **TCL** – floorplanning and flow configuration.
+
+## 9. Screenshot Files
+
+The screenshot directory shown in the repository contains the following files:
+
+| Screenshot file | Use in this README |
+|---|---|
+| `screenshots/floorplan.png` | Terminal floorplan dimensions and utilization metrics. |
+| `screenshots/floorplanning.png` | OpenROAD layout and VPWR net inspection. |
+| `screenshots/floorplanning_config.tcl.png` | Design and floorplanning configuration. |
+| `screenshots/floorplanning_overview.png` | Generated floorplan overview. |
+| `screenshots/floorplanning_zoom.png` | Zoomed view of the power-routing structure. |
+
+All image paths correspond exactly to the filenames visible in the repository screenshot. The README is intended to be saved as `physical_design/floorplanning/README.md`, alongside the existing `screenshots/` directory. The three screenshots supplied in this chat are included in the accompanying ZIP as PNG files; the overview and zoom images are referenced by their existing repository filenames.
