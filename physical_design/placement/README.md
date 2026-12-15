@@ -5,9 +5,6 @@ This stage uses **OpenROAD** to inspect the placed `relu` design and verify the 
 The screenshots are stored in:
 
 `physical_design/placement/screenshots/`
-
-Save this README as `physical_design/placement/README.md` so that the relative image paths resolve correctly.
-
 ## 1. Placement Layout and Database Overview
 
 The OpenROAD layout view shows the `relu` design after placement. The standard-cell region is visible within the core boundary, with the physical power-distribution structures and design terminals surrounding and crossing the placed region.
