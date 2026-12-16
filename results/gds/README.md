@@ -1,4 +1,4 @@
-# RFinal GDSII Layout
+# Final GDSII Layout
 
 This folder holds the final **GDSII** layout of the 8-bit signed ReLU accelerator (`relu`), the end product of the RTL-to-GDSII flow on the **SKY130A** process. The layout was inspected in two independent tools, **Magic** and **KLayout**, and the screenshots below walk through it from the full block down to the individual cells.
 
