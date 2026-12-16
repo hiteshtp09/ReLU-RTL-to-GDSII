@@ -14,11 +14,9 @@ The project demonstrates how a small combinational RTL block is transformed into
 
 ReLU is a commonly used activation function in neural-network datapaths. It suppresses negative input values and passes non-negative values to the output.
 
-For an input value \(x\), the ReLU operation is:
-
-\[
-\operatorname{ReLU}(x) = \max(0,x)
-\]
+For an input value \(x\), the ReLU operation is:$$
+\mathrm{ReLU}(x) = \max(0, x)
+$$
 
 For this project, the input is an **8-bit signed value**. The design is combinational and does not require a clock.
 
