@@ -4,131 +4,173 @@
 [![Flow](https://img.shields.io/badge/ASIC%20Flow-OpenLane%20%7C%20OpenROAD-orange)](https://github.com/The-OpenROAD-Project/OpenROAD)
 [![PDK](https://img.shields.io/badge/PDK-SKY130A-green)](https://github.com/google/skywater-pdk)
 
-An end-to-end ASIC implementation of an **8-bit signed Rectified Linear Unit (ReLU) activation function**, written in Verilog HDL and taken through an RTL-to-GDSII physical-design flow using OpenLane and open-source VLSI tools.
-
-The project demonstrates how a small combinational RTL block is transformed into a standard-cell layout, from functional RTL through physical implementation and layout inspection.
+A Verilog RTL implementation of an **8-bit signed ReLU (Rectified Linear Unit) accelerator**, taken through a complete open-source ASIC flow: simulation with Icarus Verilog and GTKWave, synthesis with Yosys, physical design (floorplanning, placement, routing) with OpenLane / OpenROAD on the **SKY130A** process, and a final GDSII layout inspected in Magic.
 
 ---
 
-## 1. Project Overview
+## 1. What Is the ReLU Function?
 
-ReLU is a commonly used activation function in neural-network datapaths. It suppresses negative input values and passes non-negative values to the output.
+ReLU is one of the most common activation functions in neural networks. It suppresses negative values and passes non-negative values through unchanged.
 
-For an input value \(x\), the ReLU operation is:$$
+For an input `x`:
+
+$$
 \mathrm{ReLU}(x) = \max(0, x)
 $$
 
-For this project, the input is an **8-bit signed value**. The design is combinational and does not require a clock.
+Here:
+- If `x < 0`, the output is `0`.
+- If `x >= 0`, the output is `x`.
+
+### Where and why is ReLU used?
+
+ReLU is typically applied after a convolution or fully connected layer in a neural-network datapath. It is popular because it:
+- is extremely cheap to compute (no multiplier, no exponential, no divider);
+- introduces the non-linearity a network needs to learn complex patterns;
+- keeps gradients simple during training.
+
+Because it is so simple, it is a good candidate for a hardware accelerator and a good first block to take all the way to silicon.
+
+---
+
+## 2. How ReLU Maps to Hardware
+
+The input is an **8-bit two's-complement signed number**. The most significant bit (`data_in[7]`) is the **sign bit**:
+
+- `data_in[7] = 1` → the number is negative → output must be `0`
+- `data_in[7] = 0` → the number is non-negative → output equals the input
+
+So ReLU needs no comparator and no adder. It is just the sign bit gating each data bit:
+
+```
+data_out[7] = 0
+data_out[i] = data_in[i] AND (NOT data_in[7])      for i = 0 .. 6
+```
+
+This is a purely **combinational** design: no clock, no reset, no state. The OpenLane configuration therefore leaves `CLOCK_PORT` empty and disables clock-tree synthesis (`RUN_CTS = 0`).
 
 ### Design Summary
 
 | Parameter | Description |
 |---|---|
 | Design | ReLU accelerator |
-| Top-level design name | `relu` |
+| Top-level module | `relu` |
 | RTL language | Verilog HDL |
-| Input representation | 8-bit signed |
-| Function | \(y = \max(0,x)\) |
+| Input / output width | 8-bit signed in, 8-bit out |
+| Function | `y = max(0, x)` |
 | Design type | Clockless combinational logic |
 | Physical-design flow | OpenLane / OpenROAD |
 | Target technology | SKY130A |
 
 ---
 
-## 2. RTL-to-GDSII Implementation Flow
+## 3. Example Using the Testbench Inputs
 
-The RTL-to-GDSII process converts the behavioral Verilog description into a physical layout made from technology-specific standard cells and interconnect.
+The testbench applies three input values, one every 10 ns:
 
-The major stages covered by this project are:
+| Time | `data_in` (hex) | Signed value | Expected ReLU | `data_out` (hex) |
+|---:|---:|---:|---:|---:|
+| 0 ns | `00` | 0 | 0 | `00` |
+| 10 ns | `F9` | -7 | 0 | `00` |
+| 20 ns | `08` | +8 | 8 | `08` |
 
-1. **RTL Design** — Describe the ReLU function using synthesizable Verilog.
-2. **Functional Verification** — Exercise the design with testbench input patterns and check its output behavior.
-3. **Logic Synthesis** — Convert the RTL into a gate-level netlist mapped to the target standard-cell library.
-4. **Floorplanning** — Define the die/core region and establish the physical area available for implementation.
-5. **Placement** — Position the standard cells within the core while considering placement constraints and density.
-6. **Routing** — Create physical metal interconnections between pins and standard-cell terminals.
-7. **Layout Inspection** — Inspect the generated physical layout and power connections using layout tools.
-
-The design is configured as a clockless combinational block. Accordingly, the OpenLane configuration leaves `CLOCK_PORT` empty and disables clock-tree synthesis (`RUN_CTS = 0`).
+`F9` is `1111_1001` in binary. Its sign bit is 1, so it is the two's-complement representation of -7, and ReLU clamps it to zero. `08` has a sign bit of 0, so it passes through unchanged.
 
 ---
 
-## 3. Repository Structure
+## 4. RTL-to-GDSII Implementation Flow
 
-The repository is organized by implementation stage:
+The flow converts the behavioral Verilog description into a physical layout made of SKY130 standard cells and metal interconnect. The stages covered in this project are:
 
-```text
-ReLU-RTL-to-GDSII/
-├── src/                         # Verilog RTL source
-├── testbench/                   # RTL testbench
-├── simulation/                  # Simulation-related files
-├── synthesis/                   # Synthesis outputs and reports
-├── timing/
-│   └── reports/                 # Timing reports
-├── physical_design/             # Physical-design stages and documentation
-│   └── floorplanning/
-│       ├── README.md
-│       └── screenshots/         # Physical-design screenshots used below
-├── results/                     # Generated implementation results
-├── config.tcl                   # OpenLane design configuration
-├── metrics.csv                  # Collected implementation metrics
-└── README.md
-```
+1. **RTL Design** — describe ReLU in synthesizable Verilog.
+2. **Functional Verification** — simulate with a testbench and inspect the waveforms in GTKWave.
+3. **Logic Synthesis** — convert RTL into a gate-level netlist with Yosys.
+4. **Floorplanning** — define the die and core area, the power grid and the I/O pins.
+5. **Placement** — position the standard cells inside the core.
+6. **Routing** — connect the cells with metal wires.
+7. **Final GDSII Layout** — inspect the finished layout in Magic.
 
-Generated files and subdirectories may vary with the OpenLane run and the results retained in the working directory.
+---
+## 5. Functional Simulation
+
+The RTL is compiled and simulated with Icarus Verilog. The testbench (`relu_tb`) drives `data_in` with the three values from Section 3 and dumps a VCD file (`relu.vcd`) for inspection in GTKWave.
+
+### GTKWave waveform
+
+![GTKWave waveform of relu_tb showing data_in, data_out and the test loop variables](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/simulation/screenshots/relu_waveform.png)
+
+The waveform confirms the expected behavior:
+
+- **0 – 10 ns:** `data_in = 00`, `data_out = 00`.
+- **10 – 20 ns:** `data_in = F9` (shown as `value = -7`). The output stays at `00`, so the negative input is suppressed.
+- **20 – 30 ns:** `data_in = 08` (`value = 8`). The output becomes `08`, so the positive input passes through.
+
+The helper signals `i`, `num_inputs`, `status` and `value` belong to the testbench loop: `i` counts the test vectors (0, 1, 2), `num_inputs` is 3, and `value` is the signed decimal interpretation of the current input.
 
 ---
 
-## 4. Physical-Design Configuration
+## 6. Logic Synthesis (Yosys)
 
-The OpenLane configuration identifies the design, RTL source, and floorplanning targets.
+Yosys reads the RTL and maps it to a gate-level netlist (`synthesis/relu_synth.v`). Because ReLU is only a sign-bit mask, the synthesized result is very small.
 
-Relevant settings from `config.tcl`:
+### Synthesized netlist diagram
+
+![Yosys netlist diagram showing seven ANDNOT gates and a constant zero for the MSB](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/synthesis/screenshots/yosys_synthesis.png)
+
+How to read this diagram:
+
+- The input bus `data_in` is split into individual bits (`0:0`, `1:1`, ..., `6:6`).
+- Each of the seven lower bits feeds input **A** of an `$_ANDNOT_` gate, and the sign bit `7:7` feeds input **B** of every gate. Each gate computes `Y = A AND (NOT B)`, which is exactly `data_in[i] & ~data_in[7]`.
+- The outputs of the gates are recombined into `data_out[6:0]`.
+- The top output bit `data_out[7]` is tied to the constant `1'b0`, since a ReLU result can never be negative.
+
+The result is seven two-input gates plus one constant, matching the hardware mapping in Section 2. Inside the OpenLane flow, these generic gates are mapped to real SKY130 standard cells.
+
+---
+
+## 7. Physical-Design Configuration
+
+OpenLane is driven by a short `config.tcl`:
+
+![config.tcl opened in nano showing the OpenLane configuration for relu](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning_config.tcl.png)
 
 | Configuration | Value | Purpose |
 |---|---:|---|
 | `DESIGN_NAME` | `relu` | Names the design |
 | `VERILOG_FILES` | `$::env(DESIGN_DIR)/src/relu.v` | Selects the RTL source |
-| `CLOCK_PORT` | `""` | Specifies that the design has no clock port |
+| `CLOCK_PORT` | `""` | The design has no clock port |
 | `RUN_CTS` | `0` | Disables clock-tree synthesis |
-| `FP_CORE_UTIL` | `10` | Sets the configured floorplan core-utilization target |
-| `PL_TARGET_DENSITY` | `0.60` | Sets the placement target density |
+| `FP_CORE_UTIL` | `10` | Floorplan core-utilization target (%) |
+| `PL_TARGET_DENSITY` | `0.60` | Placement target density |
 
-These are configuration targets; they should not be confused with measured utilization values reported by an individual implementation run.
+A low `FP_CORE_UTIL` of 10 leaves a lot of free space around the cells, which keeps routing easy for such a tiny block. These are configuration *targets*, not measured results from a run.
 
 ---
 
-## 5. Physical-Design Results and Layout Inspection
+## 8. Floorplanning
 
-The following screenshots document the physical implementation and layout inspection of the ReLU design. The images are stored under `physical_design/floorplanning/screenshots/` and are referenced using repository-relative PNG paths.
+Floorplanning defines the die and core boundary, creates the standard-cell rows, builds the power grid (`VPWR` and `VGND` stripes), and places the I/O pins around the boundary.
 
-### 5.1 Full Layout View
+![OpenROAD view of the floorplan showing the power grid and I/O pins around the die](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning.png)
 
-The full-chip layout view shows the overall arrangement of the ReLU standard-cell region, including the repeated placement rows, routing layers, and surrounding power connections. It provides a high-level view of the implemented physical structure.
+In the OpenROAD view, the cyan horizontal stripes and red/maroon vertical stripes are the power grid, and the arrows around the boundary are the 8 input pins, 8 output pins and power pins. Only physical-only cells (tap/end-cap, decap and filler cells) are present at this stage; the logic gates have not been placed yet.
 
-![Full physical layout](physical_design/floorplanning/screenshots/floorplan.png)
+Loading the floorplan DEF (`results/floorplan/relu.def`) in OpenROAD reports:
 
-### 5.2 Detailed Layout View
+| Item | Value |
+|---|---:|
+| Technology layers / vias / library cells | 14 / 25 / 441 |
+| Pins | 18 (8 inputs, 8 outputs, `VPWR`, `VGND`) |
+| Components | 50 |
+| Component terminals | 211 |
+| Special nets (power/ground) | 2, with 174 connections |
+| Signal nets | 23, with 36 connections |
 
-The zoomed layout view highlights individual physical structures within the design. It makes the cell regions, layer geometry, and local interconnect easier to inspect than in the full-layout view.
+Selecting the `VPWR` net in the Inspector shows a `POWER` special net with 87 instance terminals and a bounding box of `(5.28, 10.64)` to `(35.66, 41.04)` µm. The `PHY_*` labels along the row ends are the physical boundary cells.
 
-![Detailed physical layout](physical_design/floorplanning/screenshots/floorplanning_zoom.png)
+### Area summary
 
-### 5.3 Power-Net Connectivity
-
-The layout view with power-net labels identifies the power and ground connections, including `VPWR` and `VGND`. These special nets distribute the power-supply connections through the physical design.
-
-![Power-net layout](physical_design/floorplanning/screenshots/floorplanning_overview.png)
-
-### 5.4 OpenROAD Physical-Design View
-
-The OpenROAD view shows the design in the physical-design environment. The visible routing tracks and power connections provide a view of the implementation database and its physical connectivity.
-
-![OpenROAD physical-design view](physical_design/floorplanning/screenshots/floorplanning_openroad.png)
-
-### 5.5 Implementation Area Summary
-
-The run-terminal screenshot records the reported die area, core area, and placement utilization for the captured run:
+The area values captured from the run:
 
 | Metric | Reported value |
 |---|---:|
@@ -136,43 +178,95 @@ The run-terminal screenshot records the reported die area, core area, and placem
 | Core area | 29.90 × 29.92 µm |
 | Placement utilization | 19% |
 
-These values describe the run shown in the screenshot and may differ if the design configuration or implementation flow is changed.
-
-![Implementation area and utilization summary](physical_design/floorplanning/screenshots/floorplanning_metrics.png)
-
-### 5.6 OpenLane Configuration
-
-The configuration screenshot shows the key Tcl parameters used for this design, including the RTL source path, clockless-design settings, and floorplanning targets.
-
-![OpenLane configuration](physical_design/floorplanning/screenshots/floorplanning_config.tcl.png)
+These values describe the captured run and will change if the configuration or flow changes. The measured 19% utilization is higher than the 10% `FP_CORE_UTIL` target because the target is only used to size the core, while the measured value also counts the physical-only cells.
 
 ---
 
-## 6. Tools and Technology
+## 9. Placement
+
+Placement positions the standard cells, including the ReLU logic gates and the input/output buffers, inside the rows created during floorplanning.
+
+### Placement overview
+
+![OpenROAD placement view with the Timing Report panel open](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/placement/screenshots/placement_overview.png)
+
+Compared with the floorplan, the core now contains cells. The Timing Report panel is empty, which is expected for this design: with no clock port and no timing constraints, there are no clocked paths to report.
+
+### Placement console log and VGND net
+
+![OpenROAD placement view with the VGND net selected and the DEF load log](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/placement/screenshots/placement.png)
+
+Loading `results/placement/relu.def` reports **65 components**, **301 component terminals**, 2 special nets with 234 connections, and 38 signal nets with 66 connections. Compared with the floorplan (50 components, 23 nets), the extra components and nets are the ReLU gates and the I/O buffers. The `VGND` net is a `GROUND` special net with 117 instance terminals.
+
+### Placement in detail
+
+![OpenROAD zoomed placement showing gate names such as _07_, _09_ and _15_ over the power grid](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/placement/screenshots/placement_zoom.png)
+
+The yellow labels (`_07_`, `_09_`, `_11_`, `_13_`, `_15_`, `_17_`, and others) are the logic gates produced by synthesis. The `VPWR` net now has 117 instance terminals, up from 87 at floorplan, because the new cells connect to the power rails.
+
+---
+
+## 10. Routing
+
+Routing connects the placed cells to each other and to the I/O pins using the metal layers.
+
+### Routed design overview
+
+![OpenROAD routed design with green signal wires running to the I/O pins](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/routing/screenshots/routing_overview.png)
+
+The green lines are the signal wires, running vertically to the top and bottom pins and horizontally to the left and right pins, with red wires on the lower routing layer. The console reports 2 special nets with **542 connections** (up from 234 at placement), reflecting the completed power connections, along with the same 38 signal nets.
+
+### Routing in detail
+
+![OpenROAD zoomed routing view showing wires, vias and cell labels](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/routing/screenshots/routing_zoom.png)
+
+At this zoom you can see the individual wire segments, the vias between layers, and the filler cells (`FILLER_0_*`) that complete the rows. The `VPWR` net now has 271 instance terminals, because filler and decap cells are connected to the power rails.
+
+---
+
+## 11. Final GDSII Layout (Magic)
+
+After routing, the design is streamed out and opened in **Magic**. The status bar shows `Loaded: relu`, `Technology: sky130A` and **`DRC=0`**, meaning no design-rule violations were found in the final layout.
+
+### Full layout
+
+![Magic view of the complete routed ReLU layout](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplan.png)
+
+This is the complete standard-cell block. The purple bands are the cell rows, the teal columns are the well and tap/decap regions, and the pink lines are the routed metal wires leading to the pins outside the block.
+
+### Layout with pin and power labels
+
+![Magic full layout with data_in, data_out, VPWR and VGND labels](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning_overview.png)
+
+With labels enabled, the input pins (`data_in[0]` to `data_in[3]`) and output pins (`data_out[1]`, `data_out[2]`, `data_out[5]`, `data_out[7]`) are visible on the boundary, and the large `VPWR` / `VGND` text marks the alternating power and ground rails.
+
+### Zoomed layout
+
+![Magic zoomed view of the VPWR and VGND rails over the cell rows](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning_zoom.png)
+
+Zoomed in, the alternating `VPWR` and `VGND` vertical stripes run across the whole block and supply every standard cell. The standard cells (`decap`, `FILLER`, `TAP`, `input`, `output`) and the well regions are individually visible.
+
+---
+
+## 12. Tools and Technology
 
 | Tool / Technology | Role |
 |---|---|
 | Verilog HDL | RTL description of the ReLU function |
-| Icarus Verilog / simulation environment | RTL functional simulation |
+| Icarus Verilog | RTL functional simulation |
+| GTKWave | Waveform viewing |
 | Yosys | Logic synthesis |
 | OpenLane | Flow orchestration and design configuration |
-| OpenROAD | Physical-design implementation and routing |
-| Magic / layout viewer | Physical layout inspection |
+| OpenROAD | Floorplanning, placement, routing and layout viewing |
+| Magic | Final GDSII layout inspection and DRC |
 | SKY130A | Target process technology |
 
-Tool versions and exact execution commands depend on the local OpenLane installation and run environment.
+Tool versions and exact commands depend on the local OpenLane installation.
 
 ---
 
-## 7. Key Takeaways
-
-- Implemented an 8-bit signed ReLU activation function in Verilog.
-- Used a clockless combinational implementation, with CTS disabled in the design configuration.
-- Followed an ASIC implementation flow using OpenLane and OpenROAD.
-- Inspected the physical layout and power-net connectivity in layout tools.
-- Recorded implementation area and utilization values from the captured run.
-
----
 ## Author
 
 **Hitesh T P**
+
+GitHub: [hiteshtp09](https://github.com/hiteshtp09)
