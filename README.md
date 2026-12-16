@@ -4,7 +4,7 @@
 [![Flow](https://img.shields.io/badge/ASIC%20Flow-OpenLane%20%7C%20OpenROAD-orange)](https://github.com/The-OpenROAD-Project/OpenROAD)
 [![PDK](https://img.shields.io/badge/PDK-SKY130A-green)](https://github.com/google/skywater-pdk)
 
-A Verilog RTL implementation of an **8-bit signed ReLU (Rectified Linear Unit) accelerator**, taken through a complete open-source ASIC flow: simulation with Icarus Verilog and GTKWave, synthesis with Yosys, physical design (floorplanning, placement, routing) with OpenLane / OpenROAD on the **SKY130A** process, and a final GDSII layout inspected in Magic.
+A Verilog RTL implementation of an **8-bit signed ReLU (Rectified Linear Unit) accelerator**, taken through a complete open-source ASIC flow: simulation with Icarus Verilog and GTKWave, synthesis with Yosys, physical design (floorplanning, placement, routing) with OpenLane / OpenROAD on the **SKY130A** process, and a final GDSII layout inspected in Magic and KLayout.
 
 ---
 
@@ -88,9 +88,10 @@ The flow converts the behavioral Verilog description into a physical layout made
 4. **Floorplanning** — define the die and core area, the power grid and the I/O pins.
 5. **Placement** — position the standard cells inside the core.
 6. **Routing** — connect the cells with metal wires.
-7. **Final GDSII Layout** — inspect the finished layout in Magic.
+7. **Final GDSII Layout** — inspect the finished layout in Magic and KLayout.
 
 ---
+
 ## 5. Functional Simulation
 
 The RTL is compiled and simulated with Icarus Verilog. The testbench (`relu_tb`) drives `data_in` with the three values from Section 3 and dumps a VCD file (`relu.vcd`) for inspection in GTKWave.
@@ -149,13 +150,19 @@ A low `FP_CORE_UTIL` of 10 leaves a lot of free space around the cells, which ke
 
 ## 8. Floorplanning
 
-Floorplanning defines the die and core boundary, creates the standard-cell rows, builds the power grid (`VPWR` and `VGND` stripes), and places the I/O pins around the boundary.
+Floorplanning defines the die and core boundary, creates the standard-cell rows, builds the power grid (`VPWR` and `VGND` stripes), and places the I/O pins around the boundary. At this stage only physical-only cells such as the `PHY_*` end-cap cells and tap cells are placed; the ReLU logic gates are placed in the next step.
 
-![OpenROAD view of the floorplan showing the power grid and I/O pins around the die](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning.png)
+### Floorplan overview
 
-In the OpenROAD view, the cyan horizontal stripes and red/maroon vertical stripes are the power grid, and the arrows around the boundary are the 8 input pins, 8 output pins and power pins. Only physical-only cells (tap/end-cap, decap and filler cells) are present at this stage; the logic gates have not been placed yet.
+![OpenROAD view of the full floorplan with the VPWR net selected](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning_overview.png)
 
-Loading the floorplan DEF (`results/floorplan/relu.def`) in OpenROAD reports:
+The rectangle is the die, and the smaller block in the middle is the core where the cell rows live. The cyan horizontal stripes and maroon vertical stripes are the power grid, and the arrows around the boundary are the I/O pins (8 inputs, 8 outputs). With the `VPWR` net selected, the Inspector shows a `POWER` special net with a bounding box of `(5.28, 10.64)` to `(35.66, 41.04)` µm.
+
+### Floorplan console log
+
+![OpenROAD console log after loading the floorplan DEF, with the VPWR net in the Inspector](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning.png)
+
+Loading the floorplan DEF (`results/floorplan/relu.def`) reports the following:
 
 | Item | Value |
 |---|---:|
@@ -166,11 +173,17 @@ Loading the floorplan DEF (`results/floorplan/relu.def`) in OpenROAD reports:
 | Special nets (power/ground) | 2, with 174 connections |
 | Signal nets | 23, with 36 connections |
 
-Selecting the `VPWR` net in the Inspector shows a `POWER` special net with 87 instance terminals and a bounding box of `(5.28, 10.64)` to `(35.66, 41.04)` µm. The `PHY_*` labels along the row ends are the physical boundary cells.
+The `VPWR` net has 87 instance terminals at this stage. The placement step later increases this number because the logic cells are connected to the same rails.
+
+### Floorplan in detail
+
+![OpenROAD zoomed floorplan showing PHY end-cap cells and power stripes](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning_zoom.png)
+
+Zoomed in, the `PHY_*` labels along the left and right edges are the physical end-cap cells at the ends of each cell row. The cyan horizontal power stripes cross the maroon vertical stripes, and the yellow outlines mark the shapes of the selected `VPWR` net.
 
 ### Area summary
 
-The area values captured from the run:
+![Terminal output showing die area, core area and placement utilization](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplan.png)
 
 | Metric | Reported value |
 |---|---:|
@@ -178,7 +191,7 @@ The area values captured from the run:
 | Core area | 29.90 × 29.92 µm |
 | Placement utilization | 19% |
 
-These values describe the captured run and will change if the configuration or flow changes. The measured 19% utilization is higher than the 10% `FP_CORE_UTIL` target because the target is only used to size the core, while the measured value also counts the physical-only cells.
+These values come from the captured run and will change if the configuration or flow changes. The measured 19% utilization is higher than the 10% `FP_CORE_UTIL` target because the target is only used to size the core, while the measured value also counts the physical-only cells.
 
 ---
 
@@ -224,27 +237,37 @@ At this zoom you can see the individual wire segments, the vias between layers, 
 
 ---
 
-## 11. Final GDSII Layout (Magic)
+## 11. Final GDSII Layout (Magic and KLayout)
 
-After routing, the design is streamed out and opened in **Magic**. The status bar shows `Loaded: relu`, `Technology: sky130A` and **`DRC=0`**, meaning no design-rule violations were found in the final layout.
+After routing, the design is streamed out as GDSII. The flow produces two GDS files in `results/gds/`: `relu.magic.gds` (written by Magic) and `relu.klayout.gds` (written by KLayout). The final layout is inspected in both tools.
 
-### Full layout
+### Magic
 
-![Magic view of the complete routed ReLU layout](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplan.png)
+The status bar in Magic shows `Loaded: relu`, `Technology: sky130A` and **`DRC=0`**, meaning no design-rule violations were found in the final layout.
 
-This is the complete standard-cell block. The purple bands are the cell rows, the teal columns are the well and tap/decap regions, and the pink lines are the routed metal wires leading to the pins outside the block.
+#### Full layout
 
-### Layout with pin and power labels
+![Magic view of the complete routed ReLU layout](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/results/gds/screenshots/final_gdsii.png)
 
-![Magic full layout with data_in, data_out, VPWR and VGND labels](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning_overview.png)
+This is the complete standard-cell block. The purple bands are the cell rows, the teal columns are the well and tap/decap regions, and the pink lines are the routed metal wires leading to the pin boxes outside the block.
 
-With labels enabled, the input pins (`data_in[0]` to `data_in[3]`) and output pins (`data_out[1]`, `data_out[2]`, `data_out[5]`, `data_out[7]`) are visible on the boundary, and the large `VPWR` / `VGND` text marks the alternating power and ground rails.
+#### Layout with pin and power labels
 
-### Zoomed layout
+![Magic full layout with data_in, data_out, VPWR and VGND labels](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/results/gds/screenshots/final_gds_overview.png)
 
-![Magic zoomed view of the VPWR and VGND rails over the cell rows](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/physical_design/floorplanning/screenshots/floorplanning_zoom.png)
+With labels enabled, the input pins (`data_in[0]` to `data_in[3]` are visible) and output pins (`data_out[1]`, `data_out[2]`, `data_out[5]`, `data_out[7]`) can be seen on the boundary. The large `VPWR` / `VGND` text marks the alternating power and ground rails.
 
-Zoomed in, the alternating `VPWR` and `VGND` vertical stripes run across the whole block and supply every standard cell. The standard cells (`decap`, `FILLER`, `TAP`, `input`, `output`) and the well regions are individually visible.
+#### Zoomed layout
+
+![Magic zoomed view of the VPWR and VGND rails over the cell rows](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/results/gds/screenshots/final_gdsii_zoom.png)
+
+Zoomed in, the alternating `VPWR` and `VGND` vertical stripes run across the whole block and supply every standard cell. The individual cells (`decap`, `FILLER`, `and2`, `clkbuf`, `input`) and the well regions are visible, along with the contacts and vias that connect the metal layers.
+
+### KLayout
+
+KLayout is a lightweight GDSII viewer and editor. Opening the streamed-out layout (`relu.klayout.gds`) in it gives a second, independent view of the same final design, which is a useful cross-check that the layout is intact outside the tool that produced it.
+
+![KLayout view of the final ReLU GDSII layout](https://raw.githubusercontent.com/hiteshtp09/ReLU-RTL-to-GDSII/main/results/gds/screenshots/final_gds_klayout.png)
 
 ---
 
@@ -259,6 +282,7 @@ Zoomed in, the alternating `VPWR` and `VGND` vertical stripes run across the who
 | OpenLane | Flow orchestration and design configuration |
 | OpenROAD | Floorplanning, placement, routing and layout viewing |
 | Magic | Final GDSII layout inspection and DRC |
+| KLayout | Final GDSII viewing and cross-check |
 | SKY130A | Target process technology |
 
 Tool versions and exact commands depend on the local OpenLane installation.
@@ -267,6 +291,6 @@ Tool versions and exact commands depend on the local OpenLane installation.
 
 ## Author
 
-**Hitesh T P**
+**Hitesh TP**
 
 GitHub: [hiteshtp09](https://github.com/hiteshtp09)
