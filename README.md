@@ -291,6 +291,6 @@ Tool versions and exact commands depend on the local OpenLane installation.
 
 ## Author
 
-**Hitesh TP**
+**Hitesh T P**
 
 GitHub: [hiteshtp09](https://github.com/hiteshtp09)
